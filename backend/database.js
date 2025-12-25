@@ -91,6 +91,38 @@ db.serialize(() => {
     db.run(`ALTER TABLE products ADD COLUMN salePrice REAL DEFAULT 0`, () => { });
     db.run(`ALTER TABLE products ADD COLUMN minStock INTEGER DEFAULT 0`, () => { });
     db.run(`ALTER TABLE products ADD COLUMN location TEXT`, () => { }); // Depo konumu
+
+    // Brands (Markalar) tablosu
+    db.run(`
+    CREATE TABLE IF NOT EXISTS brands (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT UNIQUE NOT NULL,
+      createdAt INTEGER NOT NULL,
+      createdBy TEXT NOT NULL
+    )
+  `, (err) => {
+        if (err) {
+            console.error('❌ Brands tablosu oluşturulamadı:', err);
+        } else {
+            console.log('✅ Brands tablosu hazır');
+        }
+    });
+
+    // Categories (Kategoriler) tablosu
+    db.run(`
+    CREATE TABLE IF NOT EXISTS categories (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT UNIQUE NOT NULL,
+      createdAt INTEGER NOT NULL,
+      createdBy TEXT NOT NULL
+    )
+  `, (err) => {
+        if (err) {
+            console.error('❌ Categories tablosu oluşturulamadı:', err);
+        } else {
+            console.log('✅ Categories tablosu hazır');
+        }
+    });
 });
 
 export default db;

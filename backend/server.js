@@ -119,6 +119,96 @@ app.get('/api/users', (req, res) => {
     });
 });
 
+// ==================== KATALOG API'LERI ====================
+
+// Tüm markaları getir
+app.get('/api/brands', (req, res) => {
+    db.all('SELECT * FROM brands ORDER BY name ASC', [], (err, rows) => {
+        if (err) {
+            console.error('❌ Markalar getirilemedi:', err);
+            return res.status(500).json({ error: 'Veritabanı hatası' });
+        }
+        res.json(rows);
+    });
+});
+
+// Yeni marka ekle
+app.post('/api/brands', (req, res) => {
+    const { name, createdBy } = req.body;
+
+    db.run(
+        'INSERT INTO brands (name, createdAt, createdBy) VALUES (?, ?, ?)',
+        [name, Date.now(), createdBy || 'admin'],
+        function (err) {
+            if (err) {
+                if (err.message.includes('UNIQUE')) {
+                    return res.status(409).json({ error: 'Bu marka zaten mevcut' });
+                }
+                console.error('❌ Marka eklenemedi:', err);
+                return res.status(500).json({ error: 'Veritabanı hatası' });
+            }
+            res.json({ id: this.lastID, name, createdAt: Date.now(), createdBy });
+        }
+    );
+});
+
+// Marka sil
+app.delete('/api/brands/:id', (req, res) => {
+    const { id } = req.params;
+
+    db.run('DELETE FROM brands WHERE id = ?', [id], function (err) {
+        if (err) {
+            console.error('❌ Marka silinemedi:', err);
+            return res.status(500).json({ error: 'Veritabanı hatası' });
+        }
+        res.json({ success: true });
+    });
+});
+
+// Tüm kategorileri getir
+app.get('/api/categories', (req, res) => {
+    db.all('SELECT * FROM categories ORDER BY name ASC', [], (err, rows) => {
+        if (err) {
+            console.error('❌ Kategoriler getirilemedi:', err);
+            return res.status(500).json({ error: 'Veritabanı hatası' });
+        }
+        res.json(rows);
+    });
+});
+
+// Yeni kategori ekle
+app.post('/api/categories', (req, res) => {
+    const { name, createdBy } = req.body;
+
+    db.run(
+        'INSERT INTO categories (name, createdAt, createdBy) VALUES (?, ?, ?)',
+        [name, Date.now(), createdBy || 'admin'],
+        function (err) {
+            if (err) {
+                if (err.message.includes('UNIQUE')) {
+                    return res.status(409).json({ error: 'Bu kategori zaten mevcut' });
+                }
+                console.error('❌ Kategori eklenemedi:', err);
+                return res.status(500).json({ error: 'Veritabanı hatası' });
+            }
+            res.json({ id: this.lastID, name, createdAt: Date.now(), createdBy });
+        }
+    );
+});
+
+// Kategori sil
+app.delete('/api/categories/:id', (req, res) => {
+    const { id } = req.params;
+
+    db.run('DELETE FROM categories WHERE id = ?', [id], function (err) {
+        if (err) {
+            console.error('❌ Kategori silinemedi:', err);
+            return res.status(500).json({ error: 'Veritabanı hatası' });
+        }
+        res.json({ success: true });
+    });
+});
+
 
 // Tüm ürünleri getir
 app.get('/api/products', (req, res) => {

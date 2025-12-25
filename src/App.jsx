@@ -2,6 +2,9 @@ import React, { useState, useRef, useEffect } from "react";
 import { Html5Qrcode } from "html5-qrcode";
 import * as tf from "@tensorflow/tfjs";
 import * as mobilenet from "@tensorflow-models/mobilenet";
+import AutocompleteInput from "./components/AutocompleteInput";
+import AdminCatalogs from "./components/admin/AdminCatalogs";
+import { MARKALAR, KATEGORILER } from "./constants/catalogs";
 import {
   Camera,
   Package,
@@ -150,6 +153,10 @@ const App = () => {
   const [inventory, setInventory] = useState([]);
   const [users, setUsers] = useState([]);
 
+  // Katalog State (Dinamik)
+  const [brands, setBrands] = useState([]);
+  const [categories, setCategories] = useState([]);
+
   // Personel State
   const [myProducts, setMyProducts] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
@@ -161,6 +168,11 @@ const App = () => {
   const [adminSearchQuery, setAdminSearchQuery] = useState("");
   const [adminFilterCategory, setAdminFilterCategory] = useState("");
   const [adminFilterPersonel, setAdminFilterPersonel] = useState("");
+  const [adminView, setAdminView] = useState("inventory"); // inventory, users, catalogs
+
+  // Katalog Form State
+  const [newBrand, setNewBrand] = useState("");
+  const [newCategory, setNewCategory] = useState("");
 
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
@@ -196,6 +208,14 @@ const App = () => {
   useEffect(() => {
     if (user && user.role === "PERSONEL") {
       fetchMyProducts();
+    }
+  }, [user]);
+
+  // Katalogları yükle (Her kullanıcı için)
+  useEffect(() => {
+    if (user) {
+      fetchBrands();
+      fetchCategories();
     }
   }, [user]);
 
@@ -288,6 +308,31 @@ const App = () => {
     }
   };
 
+  // Katalog fetch fonksiyonları
+  const fetchBrands = async () => {
+    try {
+      const response = await fetch(`${API_URL}/brands`);
+      const data = await response.json();
+      setBrands(data.map((b) => b.name));
+    } catch (error) {
+      console.error("❌ Markalar yüklenemedi:", error);
+      // Hata durumunda static katalogları kullan
+      setBrands(MARKALAR);
+    }
+  };
+
+  const fetchCategories = async () => {
+    try {
+      const response = await fetch(`${API_URL}/categories`);
+      const data = await response.json();
+      setCategories(data.map((c) => c.name));
+    } catch (error) {
+      console.error("❌ Kategoriler yüklenemedi:", error);
+      // Hata durumunda static katalogları kullan
+      setCategories(KATEGORILER);
+    }
+  };
+
   // Ürün Silme
   const deleteProduct = async (productId) => {
     if (!confirm("Bu ürünü silmek istediğinizden emin misiniz?")) return;
@@ -342,6 +387,95 @@ const App = () => {
       alert("Ürün güncellenirken bir hata oluştu.");
     } finally {
       setLoading(false);
+    }
+  };
+
+  // Katalog Yönetimi
+  const addBrand = async () => {
+    if (!newBrand.trim()) return;
+
+    try {
+      const response = await fetch(`${API_URL}/brands`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: newBrand.trim(),
+          createdBy: user.username,
+        }),
+      });
+
+      if (response.ok) {
+        setNewBrand("");
+        fetchBrands();
+        alert("✅ Marka eklendi!");
+      } else {
+        const data = await response.json();
+        alert(data.error || "❌ Marka eklenemedi");
+      }
+    } catch (error) {
+      console.error("Marka ekleme hatası:", error);
+      alert("Bir hata oluştu");
+    }
+  };
+
+  const deleteBrand = async (id) => {
+    if (!confirm("Bu markayı silmek istediğinizden emin misiniz?")) return;
+
+    try {
+      const response = await fetch(`${API_URL}/brands/${id}`, {
+        method: "DELETE",
+      });
+
+      if (response.ok) {
+        fetchBrands();
+        alert("✅ Marka silindi!");
+      }
+    } catch (error) {
+      console.error("Marka silme hatası:", error);
+    }
+  };
+
+  const addCategory = async () => {
+    if (!newCategory.trim()) return;
+
+    try {
+      const response = await fetch(`${API_URL}/categories`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: newCategory.trim(),
+          createdBy: user.username,
+        }),
+      });
+
+      if (response.ok) {
+        setNewCategory("");
+        fetchCategories();
+        alert("✅ Kategori eklendi!");
+      } else {
+        const data = await response.json();
+        alert(data.error || "❌ Kategori eklenemedi");
+      }
+    } catch (error) {
+      console.error("Kategori ekleme hatası:", error);
+      alert("Bir hata oluştu");
+    }
+  };
+
+  const deleteCategory = async (id) => {
+    if (!confirm("Bu kategoriyi silmek istediğinizden emin misiniz?")) return;
+
+    try {
+      const response = await fetch(`${API_URL}/categories/${id}`, {
+        method: "DELETE",
+      });
+
+      if (response.ok) {
+        fetchCategories();
+        alert("✅ Kategori silindi!");
+      }
+    } catch (error) {
+      console.error("Kategori silme hatası:", error);
     }
   };
 
@@ -1115,27 +1249,23 @@ const App = () => {
                   <div>
                     <h2 className="text-2xl font-bold mb-2">Marka</h2>
                     <p className="text-sm text-slate-500">
-                      Ürünün markasını girin.
+                      Ürünün markasını girin veya listeden seçin.
                     </p>
                   </div>
 
-                  <div>
-                    <label className="text-sm font-bold text-slate-700 block mb-2">
-                      Marka
-                    </label>
-                    <input
-                      type="text"
-                      className="w-full bg-slate-50 border-2 border-slate-200 rounded-xl p-4 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-lg font-medium"
-                      value={productData.brand}
-                      onChange={(e) =>
-                        setProductData({
-                          ...productData,
-                          brand: e.target.value,
-                        })
-                      }
-                      placeholder="Marka adını girin..."
-                    />
-                  </div>
+                  <AutocompleteInput
+                    value={productData.brand}
+                    onChange={(value) =>
+                      setProductData({
+                        ...productData,
+                        brand: value,
+                      })
+                    }
+                    suggestions={brands.length > 0 ? brands : MARKALAR}
+                    placeholder="Marka adını yazın... (min 3 harf)"
+                    label="Marka"
+                    minChars={3}
+                  />
 
                   <div className="flex gap-3">
                     <button
@@ -1162,27 +1292,25 @@ const App = () => {
                   <div>
                     <h2 className="text-2xl font-bold mb-2">Kategori</h2>
                     <p className="text-sm text-slate-500">
-                      Ürünün kategorisini girin.
+                      Ürünün kategorisini girin veya listeden seçin.
                     </p>
                   </div>
 
-                  <div>
-                    <label className="text-sm font-bold text-slate-700 block mb-2">
-                      Kategori
-                    </label>
-                    <input
-                      type="text"
-                      className="w-full bg-slate-50 border-2 border-slate-200 rounded-xl p-4 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-lg font-medium"
-                      value={productData.category}
-                      onChange={(e) =>
-                        setProductData({
-                          ...productData,
-                          category: e.target.value,
-                        })
-                      }
-                      placeholder="Kategori girin..."
-                    />
-                  </div>
+                  <AutocompleteInput
+                    value={productData.category}
+                    onChange={(value) =>
+                      setProductData({
+                        ...productData,
+                        category: value,
+                      })
+                    }
+                    suggestions={
+                      categories.length > 0 ? categories : KATEGORILER
+                    }
+                    placeholder="Kategori yazın... (min 3 harf)"
+                    label="Kategori"
+                    minChars={3}
+                  />
 
                   <div className="flex gap-3">
                     <button
@@ -1783,6 +1911,40 @@ const App = () => {
         </header>
 
         <main className="max-w-6xl mx-auto p-6">
+          {/* Navigation Tabs */}
+          <div className="flex gap-3 mb-6">
+            <button
+              onClick={() => setAdminView("inventory")}
+              className={`flex-1 p-4 rounded-xl font-bold transition ${
+                adminView === "inventory"
+                  ? "bg-indigo-600 text-white"
+                  : "bg-white text-slate-700 hover:bg-slate-50"
+              }`}
+            >
+              📦 Envanter
+            </button>
+            <button
+              onClick={() => setAdminView("users")}
+              className={`flex-1 p-4 rounded-xl font-bold transition ${
+                adminView === "users"
+                  ? "bg-purple-600 text-white"
+                  : "bg-white text-slate-700 hover:bg-slate-50"
+              }`}
+            >
+              👥 Kullanıcılar
+            </button>
+            <button
+              onClick={() => setAdminView("catalogs")}
+              className={`flex-1 p-4 rounded-xl font-bold transition ${
+                adminView === "catalogs"
+                  ? "bg-green-600 text-white"
+                  : "bg-white text-slate-700 hover:bg-slate-50"
+              }`}
+            >
+              📚 Kataloglar
+            </button>
+          </div>
+
           {/* Stats */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
             <div className="bg-white rounded-2xl p-6 shadow-lg">
@@ -1836,116 +1998,79 @@ const App = () => {
             </div>
           </div>
 
+          {/* Katalog Yönetimi */}
+          {adminView === "catalogs" && (
+            <AdminCatalogs
+              brands={brands}
+              categories={categories}
+              newBrand={newBrand}
+              setNewBrand={setNewBrand}
+              newCategory={newCategory}
+              setNewCategory={setNewCategory}
+              addBrand={addBrand}
+              deleteBrand={deleteBrand}
+              addCategory={addCategory}
+              deleteCategory={deleteCategory}
+              API_URL={API_URL}
+            />
+          )}
+
           {/* Products Table */}
-          <div className="bg-white rounded-2xl shadow-lg overflow-hidden">
-            <div className="p-6 border-b border-slate-200">
-              <h2 className="text-xl font-bold mb-4">Tüm Ürünler</h2>
+          {adminView === "inventory" && (
+            <div className="bg-white rounded-2xl shadow-lg overflow-hidden">
+              <div className="p-6 border-b border-slate-200">
+                <h2 className="text-xl font-bold mb-4">Tüm Ürünler</h2>
 
-              {/* Admin Filtreleme */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <input
-                  type="text"
-                  placeholder="🔍 Ürün adı veya barkod ara..."
-                  value={adminSearchQuery}
-                  onChange={(e) => setAdminSearchQuery(e.target.value)}
-                  className="bg-slate-50 border-2 border-slate-200 rounded-xl p-3 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none"
-                />
+                {/* Admin Filtreleme */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <input
+                    type="text"
+                    placeholder="🔍 Ürün adı veya barkod ara..."
+                    value={adminSearchQuery}
+                    onChange={(e) => setAdminSearchQuery(e.target.value)}
+                    className="bg-slate-50 border-2 border-slate-200 rounded-xl p-3 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none"
+                  />
 
-                <select
-                  value={adminFilterCategory}
-                  onChange={(e) => setAdminFilterCategory(e.target.value)}
-                  className="bg-slate-50 border-2 border-slate-200 rounded-xl p-3 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none"
-                >
-                  <option value="">Tüm Kategoriler</option>
-                  {[
-                    ...new Set(
-                      inventory.map((p) => p.category).filter(Boolean)
-                    ),
-                  ].map((cat) => (
-                    <option key={cat} value={cat}>
-                      {cat}
-                    </option>
-                  ))}
-                </select>
+                  <select
+                    value={adminFilterCategory}
+                    onChange={(e) => setAdminFilterCategory(e.target.value)}
+                    className="bg-slate-50 border-2 border-slate-200 rounded-xl p-3 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none"
+                  >
+                    <option value="">Tüm Kategoriler</option>
+                    {[
+                      ...new Set(
+                        inventory.map((p) => p.category).filter(Boolean)
+                      ),
+                    ].map((cat) => (
+                      <option key={cat} value={cat}>
+                        {cat}
+                      </option>
+                    ))}
+                  </select>
 
-                <select
-                  value={adminFilterPersonel}
-                  onChange={(e) => setAdminFilterPersonel(e.target.value)}
-                  className="bg-slate-50 border-2 border-slate-200 rounded-xl p-3 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none"
-                >
-                  <option value="">Tüm Personel</option>
-                  {[
-                    ...new Set(
-                      inventory
-                        .map((p) => p.createdByName || p.createdBy)
-                        .filter(Boolean)
-                    ),
-                  ].map((person) => (
-                    <option key={person} value={person}>
-                      {person}
-                    </option>
-                  ))}
-                </select>
-              </div>
+                  <select
+                    value={adminFilterPersonel}
+                    onChange={(e) => setAdminFilterPersonel(e.target.value)}
+                    className="bg-slate-50 border-2 border-slate-200 rounded-xl p-3 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none"
+                  >
+                    <option value="">Tüm Personel</option>
+                    {[
+                      ...new Set(
+                        inventory
+                          .map((p) => p.createdByName || p.createdBy)
+                          .filter(Boolean)
+                      ),
+                    ].map((person) => (
+                      <option key={person} value={person}>
+                        {person}
+                      </option>
+                    ))}
+                  </select>
+                </div>
 
-              <p className="text-sm text-slate-500 mt-3">
-                {(() => {
-                  const filtered = inventory.filter((item) => {
-                    const matchesSearch =
-                      adminSearchQuery === "" ||
-                      item.name
-                        .toLowerCase()
-                        .includes(adminSearchQuery.toLowerCase()) ||
-                      (item.barcode &&
-                        item.barcode.includes(adminSearchQuery)) ||
-                      (item.generated_barcode &&
-                        item.generated_barcode.includes(adminSearchQuery));
-                    const matchesCategory =
-                      adminFilterCategory === "" ||
-                      item.category === adminFilterCategory;
-                    const matchesPersonel =
-                      adminFilterPersonel === "" ||
-                      (item.createdByName || item.createdBy) ===
-                        adminFilterPersonel;
-                    return matchesSearch && matchesCategory && matchesPersonel;
-                  });
-                  return `${filtered.length} ürün gösteriliyor (Toplam: ${inventory.length})`;
-                })()}
-              </p>
-            </div>
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-slate-50">
-                  <tr>
-                    <th className="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase">
-                      Ürün
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase">
-                      Marka
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase">
-                      Kategori
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase">
-                      Barkod
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase">
-                      Miktar
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase">
-                      Ekleyen
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase">
-                      Tarih
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase">
-                      İşlemler
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-200">
-                  {inventory
-                    .filter((item) => {
+                <p className="text-sm text-slate-500 mt-3">
+                  {(() => {
+                    const filtered = inventory.filter((item) => {
                       const matchesSearch =
                         adminSearchQuery === "" ||
                         item.name
@@ -1965,72 +2090,132 @@ const App = () => {
                       return (
                         matchesSearch && matchesCategory && matchesPersonel
                       );
-                    })
-                    .map((item) => (
-                      <tr key={item.id} className="hover:bg-slate-50">
-                        <td className="px-6 py-4">
-                          <div className="font-bold text-slate-900">
-                            {item.name}
-                          </div>
-                        </td>
-                        <td className="px-6 py-4 text-slate-600">
-                          {item.brand || "-"}
-                        </td>
-                        <td className="px-6 py-4 text-slate-600">
-                          {item.category || "-"}
-                        </td>
-                        <td className="px-6 py-4">
-                          <div className="flex items-center gap-2">
-                            <Barcode className="w-4 h-4 text-slate-400" />
-                            <span className="text-sm font-mono">
-                              {item.barcode || item.generated_barcode}
-                            </span>
-                            {item.generated_barcode && (
-                              <span className="text-xs bg-purple-100 text-purple-600 px-2 py-1 rounded">
-                                Auto
+                    });
+                    return `${filtered.length} ürün gösteriliyor (Toplam: ${inventory.length})`;
+                  })()}
+                </p>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead className="bg-slate-50">
+                    <tr>
+                      <th className="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase">
+                        Ürün
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase">
+                        Marka
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase">
+                        Kategori
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase">
+                        Barkod
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase">
+                        Miktar
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase">
+                        Ekleyen
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase">
+                        Tarih
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-bold text-slate-700 uppercase">
+                        İşlemler
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200">
+                    {inventory
+                      .filter((item) => {
+                        const matchesSearch =
+                          adminSearchQuery === "" ||
+                          item.name
+                            .toLowerCase()
+                            .includes(adminSearchQuery.toLowerCase()) ||
+                          (item.barcode &&
+                            item.barcode.includes(adminSearchQuery)) ||
+                          (item.generated_barcode &&
+                            item.generated_barcode.includes(adminSearchQuery));
+                        const matchesCategory =
+                          adminFilterCategory === "" ||
+                          item.category === adminFilterCategory;
+                        const matchesPersonel =
+                          adminFilterPersonel === "" ||
+                          (item.createdByName || item.createdBy) ===
+                            adminFilterPersonel;
+                        return (
+                          matchesSearch && matchesCategory && matchesPersonel
+                        );
+                      })
+                      .map((item) => (
+                        <tr key={item.id} className="hover:bg-slate-50">
+                          <td className="px-6 py-4">
+                            <div className="font-bold text-slate-900">
+                              {item.name}
+                            </div>
+                          </td>
+                          <td className="px-6 py-4 text-slate-600">
+                            {item.brand || "-"}
+                          </td>
+                          <td className="px-6 py-4 text-slate-600">
+                            {item.category || "-"}
+                          </td>
+                          <td className="px-6 py-4">
+                            <div className="flex items-center gap-2">
+                              <Barcode className="w-4 h-4 text-slate-400" />
+                              <span className="text-sm font-mono">
+                                {item.barcode || item.generated_barcode}
                               </span>
+                              {item.generated_barcode && (
+                                <span className="text-xs bg-purple-100 text-purple-600 px-2 py-1 rounded">
+                                  Auto
+                                </span>
+                              )}
+                            </div>
+                          </td>
+                          <td className="px-6 py-4">
+                            <span className="font-bold text-indigo-600">
+                              {item.quantity}
+                            </span>{" "}
+                            <span className="text-xs text-slate-500">
+                              {item.unit}
+                            </span>
+                          </td>
+                          <td className="px-6 py-4 text-slate-600">
+                            {item.createdByName || item.createdBy}
+                          </td>
+                          <td className="px-6 py-4 text-sm text-slate-500">
+                            {new Date(item.createdAt).toLocaleDateString(
+                              "tr-TR"
                             )}
-                          </div>
-                        </td>
-                        <td className="px-6 py-4">
-                          <span className="font-bold text-indigo-600">
-                            {item.quantity}
-                          </span>{" "}
-                          <span className="text-xs text-slate-500">
-                            {item.unit}
-                          </span>
-                        </td>
-                        <td className="px-6 py-4 text-slate-600">
-                          {item.createdByName || item.createdBy}
-                        </td>
-                        <td className="px-6 py-4 text-sm text-slate-500">
-                          {new Date(item.createdAt).toLocaleDateString("tr-TR")}
-                        </td>
-                        <td className="px-6 py-4">
-                          <div className="flex gap-2">
-                            <button
-                              onClick={() => {
-                                setEditingProduct({ ...item });
-                                setShowEditModal(true);
-                              }}
-                              className="px-2 py-1 bg-green-100 text-green-700 rounded text-xs font-bold hover:bg-green-200 transition"
-                            >
-                              ✏️
-                            </button>
-                            <button
-                              onClick={() => deleteProduct(item.id)}
-                              className="px-2 py-1 bg-red-100 text-red-700 rounded text-xs font-bold hover:bg-red-200 transition"
-                            >
-                              🗑️
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                </tbody>
-              </table>
+                          </td>
+                          <td className="px-6 py-4">
+                            <div className="flex gap-2">
+                              <button
+                                onClick={() => {
+                                  setEditingProduct({ ...item });
+                                  setShowEditModal(true);
+                                }}
+                                className="px-2 py-1 bg-green-100 text-green-700 rounded text-xs font-bold hover:bg-green-200 transition"
+                              >
+                                ✏️
+                              </button>
+                              <button
+                                onClick={() => deleteProduct(item.id)}
+                                className="px-2 py-1 bg-red-100 text-red-700 rounded text-xs font-bold hover:bg-red-200 transition"
+                              >
+                                🗑️
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
-          </div>
+          )}
         </main>
       </div>
     );
