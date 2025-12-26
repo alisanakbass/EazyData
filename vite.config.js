@@ -12,5 +12,20 @@ export default defineConfig({
         host: true, // Yerel ağdan erişim için
         port: 5174,
         https: true, // HTTPS aktif
+        proxy: {
+            // API isteklerini backend'e yönlendir
+            '/api': {
+                target: 'http://localhost:3000',
+                changeOrigin: true,
+                secure: false,
+            },
+            // WebSocket bağlantılarını yönlendir
+            '/ws': {
+                target: 'ws://localhost:3000',
+                ws: true,
+                changeOrigin: true,
+                rewrite: (path) => path.replace(/^\/ws/, ''),
+            }
+        }
     }
 })

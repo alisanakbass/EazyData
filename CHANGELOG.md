@@ -1,6 +1,121 @@
-# 🎉 EazyData v2.0 - Yenilikler ve Değişiklikler
+# 🎉 EazyData - Yenilikler ve Değişiklikler
 
-## ✅ Tamamlanan Değişiklikler
+## ✨ v2.6 - Gelişmiş Özellikler (26 Aralık 2024)
+
+### 🔍 Gelişmiş Arama (YENİ)
+
+- ✅ Çoklu alan araması (Tüm Alanlar, Ürün Adı, Barkod, Marka, Kategori)
+- ✅ Barkod ile hızlı arama özelliği
+- ✅ Akıllı arama seçici dropdown
+
+### ☑️ Toplu İşlemler (YENİ)
+
+- ✅ Çoklu ürün seçimi (checkbox)
+- ✅ Tümünü seç / Seçimi temizle
+- ✅ Toplu silme özelliği
+- ✅ Seçim sayısı gösterimi
+- ✅ Backend bulk-delete API
+
+### 📊 Raporlama Dashboard (YENİ)
+
+- ✅ Kategori bazlı dağılım grafiği
+- ✅ Personel performans raporu
+- ✅ Son 7 günlük ekleme grafiği
+- ✅ Toplam değer hesaplamaları
+
+### 💀 Skeleton Loading (YENİ)
+
+- ✅ Modern loading animasyonu
+- ✅ Tablo için skeleton satırları
+- ✅ Daha iyi kullanıcı deneyimi
+
+### 📥 SQL Import/Restore (YENİ)
+
+- ✅ SQL yedeği geri yükleme
+- ✅ `/api/import/sql` endpoint'i
+- ✅ Başarılı/hatalı kayıt sayacı
+
+### 🌐 Vite Proxy (HTTPS Çözümü)
+
+- ✅ API istekleri proxy üzerinden
+- ✅ WebSocket proxy desteği
+- ✅ Mixed Content hatası çözüldü
+- ✅ Mobil HTTPS uyumluluğu
+
+---
+
+## ✨ v2.5 - Kapsamlı İyileştirmeler (26 Aralık 2024)
+
+### 🔧 Backend Temizliği
+
+- ❌ Kullanılmayan `bwip-js` bağımlılığı kaldırıldı
+- ❌ Kullanılmayan `multer` bağımlılığı kaldırıldı
+- ✅ Backend paket boyutu küçültüldü
+
+### 📅 Tarih Filtresi (YENİ)
+
+- ✅ "Bugün", "Son 7 Gün", "Bu Ay" hızlı filtreler
+- ✅ Özel tarih aralığı seçimi
+- ✅ Tüm tarih aralıklarında anlık filtreleme
+
+### 📊 Pagination / Sayfalama (YENİ)
+
+- ✅ Sayfa başına 10/25/50/100 ürün seçimi
+- ✅ Sayfa navigasyonu
+- ✅ Büyük veri setlerinde performans artışı
+
+### ⚠️ Stok Uyarı Sistemi (YENİ)
+
+- ✅ Düşük stok badge'i (kırmızı uyarı)
+- ✅ Tek tıkla düşük stokları filtreleme
+- ✅ Minimum stok seviyesi (minStock) alanı
+- ✅ Tablo satırlarında stok uyarı ikonu
+
+### 💰 Fiyat Bilgisi (YENİ)
+
+- ✅ Alış fiyatı (purchasePrice) alanı
+- ✅ Satış fiyatı (salePrice) alanı
+- ✅ Otomatik kar hesabı
+- ✅ Kar marjı yüzdesi gösterimi
+- ✅ Toplam envanter değeri özeti
+
+### 📍 Depo Konumu (YENİ)
+
+- ✅ `location` alanı eklendi
+- ✅ "Raf A-3, Koridor 2" gibi notlar
+
+### ✏️ Genişletilmiş Ürün Düzenleme Modalı
+
+- ✅ Alt kategori (subCategory) alanı
+- ✅ Ürün tipi (productType) alanı
+- ✅ Minimum stok seviyesi
+- ✅ Alış/satış fiyatları
+- ✅ Depo konumu
+- ✅ Dinamik birim seçimi
+- ✅ Kar marjı gösterimi (gerçek zamanlı)
+
+### 📦 Tedarikçi ve Birim Yönetimi (TAMAMLANDI)
+
+- ✅ Tedarikçiler için tam UI (AdminCatalogs)
+- ✅ Birimler için tam UI (AdminCatalogs)
+- ✅ API'den dinamik birim listesi
+- ✅ Varsayılan birimler + özel birimler
+
+### 🔌 WebSocket İyileştirmeleri
+
+- ✅ Dinamik WebSocket URL (mobil uyumluluk)
+- ✅ UPDATE_PRODUCT event desteği
+- ✅ DELETE_PRODUCT event desteği
+- ✅ Gerçek zamanlı senkronizasyon
+
+### 🐛 Hata Düzeltmeleri
+
+- ✅ `resetWizard` eksik alanlar (subCategory, productType, specs)
+- ✅ WebSocket localhost sorunu (mobil cihazlar için düzeltildi)
+
+---
+
+## ✅ v2.0 - Tamamlanan Değişiklikler
 
 ### 🔥 Firebase Kaldırıldı
 

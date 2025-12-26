@@ -87,6 +87,8 @@ db.serialize(() => {
 
     // Yeni Nalbur Özellikleri
     db.run(`ALTER TABLE products ADD COLUMN specifications TEXT`, () => { }); // JSON: {weight, length, material, color, etc}
+    db.run(`ALTER TABLE products ADD COLUMN sub_category TEXT`, () => { });
+    db.run(`ALTER TABLE products ADD COLUMN product_type TEXT`, () => { });
     db.run(`ALTER TABLE products ADD COLUMN purchasePrice REAL DEFAULT 0`, () => { });
     db.run(`ALTER TABLE products ADD COLUMN salePrice REAL DEFAULT 0`, () => { });
     db.run(`ALTER TABLE products ADD COLUMN minStock INTEGER DEFAULT 0`, () => { });
@@ -123,6 +125,28 @@ db.serialize(() => {
             console.log('✅ Categories tablosu hazır');
         }
     });
+
+    // Units (Birimler) Tablosu
+    db.run(`
+    CREATE TABLE IF NOT EXISTS units (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT UNIQUE NOT NULL,
+      createdAt INTEGER NOT NULL,
+      createdBy TEXT NOT NULL
+    )
+  `, () => console.log('✅ Units tablosu hazır (yeni)'));
+
+    // Suppliers (Tedarikçiler) Tablosu
+    db.run(`
+    CREATE TABLE IF NOT EXISTS suppliers (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT UNIQUE NOT NULL,
+      contact TEXT,  -- Telefon, İlgili Kişi vb.
+      address TEXT,
+      createdAt INTEGER NOT NULL,
+      createdBy TEXT NOT NULL
+    )
+  `, () => console.log('✅ Suppliers tablosu hazır (yeni)'));
 });
 
 export default db;
