@@ -200,5 +200,12 @@ export const PRODUCT_HIERARCHY = {
         "Tamir Harcı": {
             features: ["Tip (İnce/Kalın)", "Ağırlık"]
         }
+    },
+
+    // 9. DİĞER
+    "Diğer": {
+        "Genel": {
+            "Diğer Ürün": { features: ["Ürün Tanımı", "Açıklama", "Marka/Model"] }
+        }
     }
 };

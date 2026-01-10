@@ -1,0 +1,88 @@
+# ========================================
+# .dockerignore - Docker build optimization
+# ========================================
+
+# Node modules (will be installed in container)
+node_modules
+npm-debug.log
+yarn-error.log
+package-lock.json
+
+# Git
+.git
+.gitignore
+.gitattributes
+
+# Environment files (use docker-compose env)
+.env
+.env.*
+!.env.example
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Build outputs
+dist
+build
+.cache
+.vite
+.next
+
+# Testing
+coverage
+.nyc_output
+*.test.js
+*.spec.js
+__tests__
+test
+
+# Documentation
+*.md
+!README.md
+docs
+
+# CI/CD
+.github
+.gitlab-ci.yml
+.travis.yml
+
+# Database files (should be in volumes)
+*.sqlite
+*.sqlite3
+*.db
+data/
+
+# Backend specific
+backend/logs
+backend/data
+backend/uploads
+backend/node_modules
+
+# Development
+.eslintrc
+.prettierrc
+.editorconfig
+
+# Docker
+Dockerfile*
+docker-compose*.yml
+.dockerignore
+
+# Misc
+tmp
+temp
+*.tmp
+*.bak
+*.backup

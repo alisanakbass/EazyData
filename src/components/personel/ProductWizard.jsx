@@ -42,7 +42,7 @@ const ProductWizard = ({
   }, [wizardStep]);
 
   const steps = [
-    "Ürün Bilgisi", // Ürün Adı + AI Tanıma (birleşik)
+    "Ürün Bilgisi",
     "Marka",
     "Kategori",
     "Özellikler",
@@ -139,9 +139,7 @@ const ProductWizard = ({
         <div className="space-y-6">
           <div className="bg-white rounded-3xl p-6 shadow-xl">
             <h2 className="text-2xl font-bold mb-2">📦 Ürün Bilgisi</h2>
-            <p className="text-sm text-slate-500 mb-6">
-              Ürün adını yazın veya AI ile otomatik tanıtın.
-            </p>
+            <p className="text-sm text-slate-500 mb-6">Ürün adını yazın.</p>
 
             {/* Manuel Giriş Alanı */}
             <div className="mb-4">
@@ -158,154 +156,6 @@ const ProductWizard = ({
                 placeholder="Ürün adını yazın..."
               />
             </div>
-
-            {/* AI ile Tanıt Butonu */}
-            <button
-              onClick={() => {
-                setShowAiScanner(true);
-                startCamera();
-              }}
-              className="w-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white p-4 rounded-xl font-bold hover:from-purple-700 hover:to-indigo-700 flex items-center justify-center gap-3 mb-4 shadow-lg"
-            >
-              <Camera className="w-6 h-6" />
-              <span>🤖 AI ile Tanıt (Kamera)</span>
-            </button>
-
-            {/* AI Tarayıcı Modal */}
-            {showAiScanner && (
-              <div className="fixed inset-0 bg-black/90 z-50 flex flex-col">
-                <div className="p-4 flex justify-between items-center">
-                  <div className="flex items-center gap-2">
-                    <div
-                      className={`w-2 h-2 rounded-full ${
-                        isAiReady
-                          ? "bg-green-500"
-                          : "bg-amber-500 animate-pulse"
-                      }`}
-                    ></div>
-                    <span className="text-xs font-bold text-white">
-                      {isAiReady ? "AI HAZIR" : "AI YÜKLENİYOR..."}
-                    </span>
-                  </div>
-                  <button
-                    onClick={() => {
-                      setShowAiScanner(false);
-                      setCapturedImage(null);
-                      if (stopCamera) stopCamera();
-                    }}
-                    className="text-white text-2xl font-bold p-2"
-                  >
-                    ✕
-                  </button>
-                </div>
-
-                <div className="flex-1 flex items-center justify-center p-4">
-                  {!capturedImage ? (
-                    <div className="relative w-full max-w-lg">
-                      <video
-                        ref={videoRef}
-                        autoPlay
-                        playsInline
-                        className="w-full h-80 bg-black rounded-2xl object-cover"
-                      />
-                      {!cameraReady && (
-                        <div className="absolute inset-0 flex items-center justify-center bg-black/80 rounded-2xl text-white">
-                          <div className="text-center">
-                            <Loader2 className="w-10 h-10 animate-spin mx-auto mb-2" />
-                            Kamera Açılıyor...
-                          </div>
-                        </div>
-                      )}
-                      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                        <div className="w-56 h-56 border-4 border-white/50 rounded-3xl"></div>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="w-full max-w-lg space-y-4">
-                      <img
-                        src={capturedImage}
-                        className="w-full h-80 rounded-2xl object-cover"
-                        alt="Captured"
-                      />
-                      {loading && (
-                        <div className="text-center text-white">
-                          <Loader2 className="w-8 h-8 animate-spin mx-auto text-indigo-400" />
-                          <p className="mt-2">{statusMsg}</p>
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-
-                <div className="p-6 flex gap-4 justify-center">
-                  {!capturedImage ? (
-                    <button
-                      onClick={() => capturePhoto("product")}
-                      disabled={!cameraReady}
-                      className="w-20 h-20 bg-white rounded-full border-4 border-indigo-600 shadow-2xl flex items-center justify-center disabled:opacity-50"
-                    >
-                      <Camera className="w-8 h-8 text-indigo-600" />
-                    </button>
-                  ) : (
-                    !loading && (
-                      <>
-                        <button
-                          onClick={() => {
-                            setCapturedImage(null);
-                            startCamera();
-                          }}
-                          className="flex-1 bg-slate-700 text-white p-4 rounded-xl font-bold"
-                        >
-                          🔄 Tekrar Çek
-                        </button>
-                        <button
-                          onClick={() => {
-                            setShowAiScanner(false);
-                            if (stopCamera) stopCamera();
-                          }}
-                          className="flex-1 bg-green-600 text-white p-4 rounded-xl font-bold"
-                        >
-                          ✅ Tamam
-                        </button>
-                      </>
-                    )
-                  )}
-                </div>
-                <canvas ref={canvasRef} className="hidden" />
-              </div>
-            )}
-
-            {/* AI Tarama Sonucu */}
-            {capturedImage && !showAiScanner && (
-              <div className="bg-gradient-to-r from-purple-50 to-indigo-50 border border-purple-200 rounded-xl p-4 mb-4">
-                <div className="flex items-center gap-3 mb-2">
-                  <div className="w-12 h-12 rounded-lg overflow-hidden">
-                    <img
-                      src={capturedImage}
-                      className="w-full h-full object-cover"
-                      alt="Product"
-                    />
-                  </div>
-                  <div className="flex-1">
-                    <p className="text-xs text-purple-600 font-bold">
-                      🤖 AI Tarafından Tanındı
-                    </p>
-                    <p className="text-sm text-slate-600">
-                      {productData.name || "Ürün tanındı"}
-                    </p>
-                  </div>
-                  <button
-                    onClick={() => {
-                      setShowAiScanner(true);
-                      startCamera();
-                    }}
-                    className="text-purple-600 text-sm font-bold"
-                  >
-                    Değiştir
-                  </button>
-                </div>
-              </div>
-            )}
 
             {/* İleri Butonu */}
             <button
@@ -381,59 +231,6 @@ const ProductWizard = ({
                 ))}
               </select>
             </div>
-
-            {productData.category && (
-              <div className="animate-in fade-in slide-in-from-bottom-4">
-                <label className="text-sm font-bold text-slate-700 block mb-2">
-                  Alt Kategori
-                </label>
-                <select
-                  className="w-full bg-slate-50 border-2 border-slate-200 rounded-xl p-4 outline-none focus:border-indigo-500"
-                  value={productData.subCategory || ""}
-                  onChange={(e) => {
-                    setProductData({
-                      ...productData,
-                      subCategory: e.target.value,
-                      productType: "",
-                      specs: {},
-                    });
-                  }}
-                >
-                  <option value="">Seçiniz...</option>
-                  {subCategories.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
-
-            {productData.subCategory && (
-              <div className="animate-in fade-in slide-in-from-bottom-4">
-                <label className="text-sm font-bold text-slate-700 block mb-2">
-                  Ürün Tipi
-                </label>
-                <select
-                  className="w-full bg-slate-50 border-2 border-slate-200 rounded-xl p-4 outline-none focus:border-indigo-500"
-                  value={productData.productType || ""}
-                  onChange={(e) => {
-                    setProductData({
-                      ...productData,
-                      productType: e.target.value,
-                      specs: {},
-                    });
-                  }}
-                >
-                  <option value="">Seçiniz...</option>
-                  {productTypes.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
           </div>
 
           <div className="flex gap-3">
@@ -445,10 +242,9 @@ const ProductWizard = ({
             </button>
             <button
               onClick={nextStep}
-              disabled={!productData.productType}
-              className="flex-1 bg-indigo-600 p-4 rounded-xl font-bold text-white disabled:opacity-50"
+              className="flex-1 bg-indigo-600 p-4 rounded-xl font-bold text-white"
             >
-              İleri
+              {productData.category ? "İleri" : "Atla"}
             </button>
           </div>
         </div>
@@ -784,7 +580,7 @@ const ProductWizard = ({
               <div className="bg-slate-50 p-4 rounded-xl">
                 <div className="text-xs text-slate-500">Kategori</div>
                 <div className="font-bold text-sm">
-                  {productData.category} &gt; {productData.subCategory}
+                  {productData.category ? productData.category : "Belirtilmedi"}
                 </div>
               </div>
               <div className="bg-slate-50 p-4 rounded-xl">

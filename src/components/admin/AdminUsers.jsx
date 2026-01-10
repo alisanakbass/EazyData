@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Shield, User, Trash2, Plus, Save, X } from "lucide-react";
 
-const AdminUsers = ({ users, fetchUsers, API_URL }) => {
+const AdminUsers = ({ users, fetchUsers, API_URL, authFetch }) => {
   const [showAddForm, setShowAddForm] = useState(false);
   const [newUser, setNewUser] = useState({
     fullName: "",
@@ -14,7 +14,9 @@ const AdminUsers = ({ users, fetchUsers, API_URL }) => {
     if (!window.confirm("Bu kullanıcıyı silmek istediğinize emin misiniz?"))
       return;
     try {
-      const res = await fetch(`${API_URL}/users/${id}`, { method: "DELETE" });
+      const res = await authFetch(`${API_URL}/users/${id}`, {
+        method: "DELETE",
+      });
       if (res.ok) {
         fetchUsers();
       } else {
@@ -29,7 +31,7 @@ const AdminUsers = ({ users, fetchUsers, API_URL }) => {
   const handleAddUser = async (e) => {
     e.preventDefault();
     try {
-      const res = await fetch(`${API_URL}/users`, {
+      const res = await authFetch(`${API_URL}/users`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(newUser),

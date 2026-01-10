@@ -9,19 +9,19 @@ export default defineConfig({
         basicSsl() // HTTPS için (kamera erişimi gerektirir)
     ],
     server: {
-        host: true, // Yerel ağdan erişim için
+        host: '0.0.0.0', // IPv4 üzerinden yerel ağ erişimi için
         port: 5174,
         https: true, // HTTPS aktif
         proxy: {
             // API isteklerini backend'e yönlendir
             '/api': {
-                target: 'http://localhost:3000',
+                target: 'http://127.0.0.1:3000',
                 changeOrigin: true,
                 secure: false,
             },
             // WebSocket bağlantılarını yönlendir
             '/ws': {
-                target: 'ws://localhost:3000',
+                target: 'ws://127.0.0.1:3000',
                 ws: true,
                 changeOrigin: true,
                 rewrite: (path) => path.replace(/^\/ws/, ''),

@@ -1,5 +1,5 @@
 import React from "react";
-import { LogOut } from "lucide-react";
+import { LogOut, ArrowLeft } from "lucide-react";
 
 const PersonelDashboard = ({
   user,
@@ -28,29 +28,20 @@ const PersonelDashboard = ({
       </header>
 
       <main className="max-w-md mx-auto p-4">
-        {/* Navigation Tabs */}
-        <div className="flex gap-2 mb-6">
+        {/* Header Action / Back Button */}
+        {currentView !== "menu" && (
           <button
-            onClick={() => setCurrentView("wizard")}
-            className={`flex-1 p-3 rounded-xl font-bold transition ${
-              currentView === "wizard"
-                ? "bg-indigo-600 text-white"
-                : "bg-white text-slate-600 hover:bg-slate-50"
-            }`}
+            onClick={() => setCurrentView("menu")}
+            className="w-full mb-6 group flex items-center p-1 pr-4 bg-white rounded-2xl border border-slate-100 shadow-lg shadow-slate-200/40 hover:shadow-xl hover:shadow-indigo-500/10 hover:border-indigo-100 hover:translate-y-[-2px] transition-all duration-300"
           >
-            ➕ Yeni Ürün
+            <div className="p-3 bg-slate-50 rounded-xl group-hover:bg-indigo-50 transition-colors">
+              <ArrowLeft className="w-5 h-5 text-slate-400 group-hover:text-indigo-600 group-hover:-translate-x-1 transition-all" />
+            </div>
+            <span className="flex-1 text-center font-bold text-slate-600 group-hover:text-indigo-700 transition-colors">
+              Ana Menüye Dön
+            </span>
           </button>
-          <button
-            onClick={() => setCurrentView("myproducts")}
-            className={`flex-1 p-3 rounded-xl font-bold transition ${
-              currentView === "myproducts"
-                ? "bg-indigo-600 text-white"
-                : "bg-white text-slate-600 hover:bg-slate-50"
-            }`}
-          >
-            📦 Ürünlerim ({myProductsCount})
-          </button>
-        </div>
+        )}
 
         {children}
       </main>

@@ -16,7 +16,9 @@ import {
   PieChart,
   Download,
   Upload,
+  FileSpreadsheet,
 } from "lucide-react";
+import toast from "react-hot-toast";
 
 // Skeleton Loading Component
 const SkeletonRow = () => (
@@ -65,7 +67,147 @@ const AdminInventory = ({
   deleteProduct,
   loading = false,
   onBulkDelete,
+  authFetch, // Add authFetch to props
 }) => {
+  const fileInputRef = React.useRef(null);
+  const [isImporting, setIsImporting] = useState(false);
+
+  // Excel Import Handler
+  const handleFileUpload = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    setIsImporting(true);
+    const toastId = toast.loading("Excel dosyası okunuyor...");
+
+    try {
+      const XLSX = await import("xlsx");
+      const reader = new FileReader();
+
+      reader.onload = async (evt) => {
+        try {
+          const bstr = evt.target.result;
+          const workbook = XLSX.read(bstr, { type: "binary" });
+          const wsname = workbook.SheetNames[0];
+          const ws = workbook.Sheets[wsname];
+          const data = XLSX.utils.sheet_to_json(ws);
+
+          if (!data || data.length === 0) {
+            toast.error("Dosya boş veya okunamadı", { id: toastId });
+            return;
+          }
+
+          toast.loading(`${data.length} satır işleniyor...`, { id: toastId });
+
+          // Normalize keys
+          const products = data
+            .map((row) => {
+              // Excel başlık eşleştirme (Case insensitive & Trimmed)
+              const getVal = (keys) => {
+                for (const k of Object.keys(row)) {
+                  if (
+                    keys.some(
+                      (key) => k.trim().toLowerCase() === key.toLowerCase()
+                    )
+                  ) {
+                    return row[k];
+                  }
+                }
+                return null;
+              };
+
+              // Tırnak işaretlerini ve gereksiz boşlukları temizle
+              const cleanValue = (value) => {
+                if (!value) return value;
+                return String(value)
+                  .trim()
+                  .replace(/^["']+|["']+$/g, ""); // Başta ve sondaki tırnak işaretlerini kaldır
+              };
+
+              return {
+                name: cleanValue(
+                  getVal([
+                    "ADI", // STOKLAR.xls için
+                    "Ürün Adı",
+                    "Ürün İsmi",
+                    "Name",
+                    "Product Name",
+                    "Malzeme Adı",
+                  ])
+                ),
+                barcode: cleanValue(
+                  getVal([
+                    "BARKOD", // STOKLAR.xls için (KODU değil!)
+                    "Barkod",
+                    "Barcode",
+                    "Barkod No",
+                    "Barcode No",
+                  ])
+                ),
+                quantity:
+                  getVal([
+                    "Stok",
+                    "Miktar",
+                    "Adet",
+                    "Quantity",
+                    "Stock",
+                    "Mevcut",
+                  ]) || 0, // Bulunamazsa 0
+                salePrice:
+                  getVal([
+                    "Fiyat",
+                    "Satış Fiyatı",
+                    "Price",
+                    "Sale Price",
+                    "Birim Fiyat",
+                  ]) || 0,
+                purchasePrice:
+                  getVal(["Alış Fiyatı", "Purchase Price", "Maliyet"]) || 0,
+                brand: cleanValue(getVal(["Marka", "Brand"])),
+                category: cleanValue(getVal(["Kategori", "Category", "Grup"])),
+              };
+            })
+            .filter((p) => p.name); // İsimsiz satırları atla
+
+          // Send to Backend
+          const res = await authFetch("/api/products/import", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ products }),
+          });
+
+          const result = await res.json();
+
+          if (res.ok) {
+            toast.success(
+              `İşlem Tamamlandı!
+              ✅ Eklenen: ${result.stats.inserted}
+              🔄 Güncellenen: ${result.stats.updated}
+              ❌ Hatalı: ${result.stats.failed}`,
+              { id: toastId, duration: 5000 }
+            );
+            // Sayfayı yenilemeye gerek yok, websocket hallediyor ama yine de refetch tetiklenebilir
+          } else {
+            throw new Error(result.error || "Import başarısız");
+          }
+        } catch (err) {
+          console.error(err);
+          toast.error("Veri işlenirken hata oluştu: " + err.message, {
+            id: toastId,
+          });
+        } finally {
+          setIsImporting(false);
+          if (fileInputRef.current) fileInputRef.current.value = "";
+        }
+      };
+
+      reader.readAsBinaryString(file);
+    } catch (err) {
+      console.error(err);
+      toast.error("Kütüphane yüklenemedi: " + err.message, { id: toastId });
+      setIsImporting(false);
+    }
+  };
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(25);
@@ -127,6 +269,10 @@ const AdminInventory = ({
   // Advanced search filter
   const advancedSearch = (item) => {
     if (adminSearchQuery === "") return true;
+
+    // Barkod araması için minimum karakter yok, diğerleri için en az 3 karakter
+    if (searchField !== "barcode" && adminSearchQuery.length < 3) return true;
+
     const query = adminSearchQuery.toLowerCase();
 
     switch (searchField) {
@@ -309,6 +455,31 @@ const AdminInventory = ({
 
           <div className="flex items-center gap-2">
             {/* Reports Toggle */}
+            {/* Import Button */}
+            <input
+              type="file"
+              ref={fileInputRef}
+              onChange={handleFileUpload}
+              className="hidden"
+              accept=".xlsx, .xls, .csv"
+            />
+            <button
+              onClick={() => fileInputRef.current?.click()}
+              disabled={isImporting}
+              className={`flex items-center gap-2 px-4 py-2 rounded-xl font-bold text-sm transition ${
+                isImporting
+                  ? "bg-slate-100 text-slate-400 cursor-wait"
+                  : "bg-emerald-50 text-emerald-600 border border-emerald-200 hover:bg-emerald-100"
+              }`}
+            >
+              {isImporting ? (
+                <div className="animate-spin mr-1">⏳</div>
+              ) : (
+                <FileSpreadsheet className="w-4 h-4" />
+              )}
+              Excel Yükle
+            </button>
+
             <button
               onClick={() => setShowReports(!showReports)}
               className={`flex items-center gap-2 px-4 py-2 rounded-xl font-bold text-sm transition ${
@@ -543,7 +714,7 @@ const AdminInventory = ({
               placeholder={
                 searchField === "barcode"
                   ? "Barkod numarası girin..."
-                  : "Ara..."
+                  : "Ara... (min. 3 karakter)"
               }
               value={adminSearchQuery}
               onChange={(e) =>
